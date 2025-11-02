@@ -13,12 +13,30 @@ export default function BadTradersLanding() {
 
   useEffect(() => {
     const initFarcasterSDK = async () => {
-      if (typeof window !== "undefined" && window.frame?.sdk) {
+      if (typeof window !== "undefined") {
+        // Wait for SDK to load with timeout
+        const timeout = setTimeout(() => {
+          console.log("[v0] Farcaster SDK timeout - continuing anyway")
+        }, 3000)
+
         try {
-          await window.frame.sdk.actions.ready()
-          console.log("[v0] Farcaster Frame SDK ready")
+          // Wait for SDK to be available
+          let attempts = 0
+          while (!window.frame?.sdk && attempts < 30) {
+            await new Promise(resolve => setTimeout(resolve, 100))
+            attempts++
+          }
+
+          if (window.frame?.sdk) {
+            await window.frame.sdk.actions.ready()
+            console.log("[v0] Farcaster Frame SDK ready")
+          } else {
+            console.log("[v0] Farcaster SDK not available - running in browser mode")
+          }
         } catch (error) {
           console.error("[v0] Error initializing Farcaster SDK:", error)
+        } finally {
+          clearTimeout(timeout)
         }
       }
     }
